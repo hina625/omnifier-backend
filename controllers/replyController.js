@@ -5,34 +5,25 @@ const nodemailer = require('nodemailer');
 
 // Create email transporter
 const createTransporter = () => {
-  // Check if email credentials are configured
-  const emailUser = process.env.EMAIL_USER || 'your-email@gmail.com';
-  const emailPass = process.env.EMAIL_PASS || 'your-app-password';
+  // Using your working email configuration
+  const emailUser = process.env.EMAIL_USER || 'abrarmughal4481@gmail.com';
+  const emailPass = process.env.EMAIL_PASS || 'pmvhrmrndipyddbv';
   
   console.log('Email configuration:', {
     user: emailUser,
-    hasPassword: !!emailPass && emailPass !== 'your-app-password'
+    hasPassword: !!emailPass
   });
 
-  // If email is not configured, use test account
-  if (emailUser === 'your-email@gmail.com' || emailPass === 'your-app-password') {
-    console.log('Using test email configuration');
-    return nodemailer.createTransporter({
-      host: 'smtp.ethereal.email',
-      port: 587,
-      auth: {
-        user: 'ethereal.user@ethereal.email',
-        pass: 'ethereal.pass'
-      }
-    });
-  }
-
-  return nodemailer.createTransporter({
+  return nodemailer.createTransport({
     service: 'gmail',
     auth: {
       user: emailUser,
       pass: emailPass
-    }
+    },
+    // Add additional options for better error handling
+    pool: true,
+    rateDelta: 20000,
+    rateLimit: 5
   });
 };
 
@@ -80,7 +71,7 @@ const sendReply = async (req, res) => {
     // Send email
     try {
       const transporter = createTransporter();
-      const emailUser = process.env.EMAIL_USER || 'your-email@gmail.com';
+      const emailUser = process.env.EMAIL_USER || 'abrarmughal4481@gmail.com';
       
       const mailOptions = {
         from: emailUser,
@@ -291,7 +282,7 @@ const resendReply = async (req, res) => {
       const transporter = createTransporter();
       
       const mailOptions = {
-        from: process.env.EMAIL_USER || 'your-email@gmail.com',
+        from: process.env.EMAIL_USER || 'abrarmughal4481@gmail.com',
         to: reply.contactId.email,
         subject: `Re: ${reply.contactId.subject}`,
         html: `
